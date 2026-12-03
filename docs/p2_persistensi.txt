@@ -1,0 +1,19 @@
+local     deploy_dbdata
+ Network deploy_default Creating 
+ Network deploy_default Created 
+ Container deploy-db-1 Creating 
+ Container deploy-db-1 Created 
+ Container deploy-api-1 Creating 
+ Container deploy-api-1 Created 
+ Container deploy-db-1 Starting 
+ Container deploy-db-1 Started 
+ Container deploy-db-1 Waiting 
+ Container deploy-db-1 Healthy 
+ Container deploy-api-1 Starting 
+ Container deploy-api-1 Started 
+{"status":"ready","db_configured":true}
+ id 
+----
+  1
+(1 row)
+

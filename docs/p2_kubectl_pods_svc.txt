@@ -1,0 +1,11 @@
+NAME                                READY   STATUS    RESTARTS   AGE
+pod/musiwatch-api-cc665b79d-cq4jb   1/1     Running   0          5m57s
+pod/musiwatch-api-cc665b79d-gr7n9   1/1     Running   0          6m8s
+pod/musiwatch-api-cc665b79d-rglk4   1/1     Running   0          6m20s
+
+NAME                    TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
+service/kubernetes      ClusterIP   10.96.0.1      <none>        443/TCP   42h
+service/musiwatch-api   ClusterIP   10.96.160.42   <none>        80/TCP    42h
+
+NAME            READY   UP-TO-DATE   AVAILABLE   AGE
+musiwatch-api   3/3     3            3           42h

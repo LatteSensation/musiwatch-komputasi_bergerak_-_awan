@@ -1,0 +1,47 @@
+2026/12/01 11:14:34 http2: server: error reading preface from client //./pipe/dockerDesktopLinuxEngine: file has already been closed
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 361B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 1.5s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 83B 0.0s done
+#3 DONE 0.0s
+
+#4 [1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#4 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 123B done
+#5 DONE 0.0s
+
+#6 [5/6] COPY app/ ./app/
+#6 CACHED
+
+#7 [2/6] WORKDIR /app
+#7 CACHED
+
+#8 [3/6] COPY requirements.txt .
+#8 CACHED
+
+#9 [4/6] RUN pip install --no-cache-dir -r requirements.txt
+#9 CACHED
+
+#10 [6/6] RUN useradd --create-home appuser
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 exporting manifest sha256:d15dededf12ed9621cfc7991e20150b715ec9648ebde7fb1def6a3b8595b3189 done
+#11 exporting config sha256:48057c923e3a0433c0ede5f461db5df4200675bf0ee9d7d09dc82711c7f8925d done
+#11 exporting attestation manifest sha256:124c27a43a23591862a9c5ce117c5c9d8d26af551673eb02dd19bc6754e56184 0.0s done
+#11 exporting manifest list sha256:54fcf4ea914fb970d7be1541b7ccfcd4feed26beb4dd533969956da11d404883
+#11 exporting manifest list sha256:54fcf4ea914fb970d7be1541b7ccfcd4feed26beb4dd533969956da11d404883 0.0s done
+#11 naming to docker.io/musiwatch/api:0.2.0 done
+#11 unpacking to docker.io/musiwatch/api:0.2.0 0.0s done
+#11 DONE 0.2s

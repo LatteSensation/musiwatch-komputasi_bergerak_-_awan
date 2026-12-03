@@ -1,0 +1,12 @@
+deploy-api-1  CPU 11.52%  MEM 38.01MiB / 256MiB
+deploy-db-1  CPU 0.00%  MEM 32.68MiB / 7.611GiB
+deploy-api-1  CPU 12.36%  MEM 38.52MiB / 256MiB
+deploy-db-1  CPU 0.00%  MEM 33.04MiB / 7.611GiB
+deploy-api-1  CPU 5.33%  MEM 38.82MiB / 256MiB
+deploy-db-1  CPU 0.02%  MEM 32.92MiB / 7.611GiB
+deploy-api-1  CPU 8.25%  MEM 38.3MiB / 256MiB
+deploy-db-1  CPU 3.84%  MEM 33MiB / 7.611GiB
+deploy-api-1  CPU 14.89%  MEM 38.11MiB / 256MiB
+deploy-db-1  CPU 3.93%  MEM 33.33MiB / 7.611GiB
+deploy-api-1  CPU 15.72%  MEM 38.8MiB / 256MiB
+deploy-db-1  CPU 0.00%  MEM 32.77MiB / 7.611GiB

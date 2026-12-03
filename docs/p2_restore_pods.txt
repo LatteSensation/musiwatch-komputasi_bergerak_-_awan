@@ -1,0 +1,5 @@
+NAME                             READY   STATUS        RESTARTS       AGE
+musiwatch-api-69676c774c-r8lkd   1/1     Terminating   5 (2m2s ago)   42h
+musiwatch-api-cc665b79d-cq4jb    1/1     Running       0              23s
+musiwatch-api-cc665b79d-gr7n9    1/1     Running       0              34s
+musiwatch-api-cc665b79d-rglk4    1/1     Running       0              46s

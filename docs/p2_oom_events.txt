@@ -1,0 +1,20 @@
+71s         Normal    Started                   pod/musiwatch-api-69676c774c-wkszq    Container started
+71s         Normal    Created                   pod/musiwatch-api-69676c774c-wkszq    Container created
+71s         Normal    Pulled                    pod/musiwatch-api-69676c774c-wkszq    Container image "musiwatch/api:0.2.0" already present on machine and can be accessed by the pod
+70s         Warning   Unhealthy                 pod/musiwatch-api-69676c774c-wkszq    Readiness probe failed: Get "http://10.244.0.6:8000/health/ready": dial tcp 10.244.0.6:8000: connect: connection refused
+65s         Warning   BackOff                   pod/musiwatch-api-69676c774c-r8lkd    Back-off restarting failed container api in pod musiwatch-api-69676c774c-r8lkd_default(df9d5705-5a4a-43d7-be91-013aed7cc6b8)
+28s         Normal    Started                   pod/musiwatch-api-69676c774c-47cnk    Container started
+28s         Normal    Created                   pod/musiwatch-api-69676c774c-47cnk    Container created
+28s         Normal    Pulled                    pod/musiwatch-api-69676c774c-47cnk    Container image "musiwatch/api:0.2.0" already present on machine and can be accessed by the pod
+23s         Warning   Unhealthy                 pod/musiwatch-api-69676c774c-47cnk    Liveness probe failed: Get "http://10.244.0.7:8000/health/live": dial tcp 10.244.0.7:8000: connect: connection refused
+23s         Warning   Unhealthy                 pod/musiwatch-api-69676c774c-47cnk    Readiness probe failed: Get "http://10.244.0.7:8000/health/ready": dial tcp 10.244.0.7:8000: connect: connection refused
+23s         Normal    Killing                   pod/musiwatch-api-69676c774c-47cnk    Container api failed liveness probe, will be restarted
+21s         Warning   Unhealthy                 pod/musiwatch-api-69676c774c-qszch    Readiness probe failed: Get "http://10.244.0.5:8000/health/ready": EOF
+21s         Normal    Pulled                    pod/musiwatch-api-69676c774c-r8lkd    Container image "musiwatch/api:0.2.0" already present on machine and can be accessed by the pod
+21s         Normal    Created                   pod/musiwatch-api-69676c774c-r8lkd    Container created
+21s         Normal    Started                   pod/musiwatch-api-69676c774c-r8lkd    Container started
+20s         Warning   Unhealthy                 pod/musiwatch-api-69676c774c-r8lkd    Readiness probe failed: Get "http://10.244.0.8:8000/health/ready": dial tcp 10.244.0.8:8000: connect: connection refused
+13s         Warning   Unhealthy                 pod/musiwatch-api-69676c774c-99264    Liveness probe failed: Get "http://10.244.0.4:8000/health/live": read tcp 10.244.0.1:60974->10.244.0.4:8000: read: connection reset by peer
+12s         Warning   BackOff                   pod/musiwatch-api-69676c774c-qszch    Back-off restarting failed container api in pod musiwatch-api-69676c774c-qszch_default(ce56e70d-5a1a-4748-a4d1-f8e88a18562d)
+12s         Warning   Unhealthy                 pod/musiwatch-api-69676c774c-47cnk    Readiness probe failed: Get "http://10.244.0.7:8000/health/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+3s          Warning   BackOff                   pod/musiwatch-api-69676c774c-99264    Back-off restarting failed container api in pod musiwatch-api-69676c774c-99264_default(174c0eaf-5e81-4f2a-bc7b-8e414f1bb42b)

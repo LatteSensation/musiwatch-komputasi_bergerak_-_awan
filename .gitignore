@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+deploy/.env
+deploy/secrets/
+deploy/certs/
+.venv/
+__pycache__/
+*.pyc
+.env
+*.pem
+*.tar
+deploy/secrets/
+deploy/certs/

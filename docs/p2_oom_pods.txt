@@ -1,0 +1,6 @@
+NAME                             READY   STATUS             RESTARTS      AGE
+musiwatch-api-69676c774c-47cnk   0/1     Running            4 (78s ago)   42h
+musiwatch-api-69676c774c-99264   0/1     CrashLoopBackOff   4 (8s ago)    42h
+musiwatch-api-69676c774c-qszch   0/1     CrashLoopBackOff   3 (16s ago)   42h
+musiwatch-api-69676c774c-r8lkd   1/1     Running            4 (67s ago)   42h
+musiwatch-api-69676c774c-wkszq   1/1     Running            3 (77s ago)   42h

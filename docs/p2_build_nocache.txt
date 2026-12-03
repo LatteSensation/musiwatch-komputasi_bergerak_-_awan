@@ -1,0 +1,43 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.nocache
+#1 transferring dockerfile: 509B 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 1.9s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 83B 0.0s done
+#3 DONE 0.0s
+
+#4 [1/5] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#4 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 567B done
+#5 DONE 0.0s
+
+#6 [4/5] RUN pip install --no-cache-dir -r requirements.txt
+#6 CACHED
+
+#7 [2/5] WORKDIR /app
+#7 CACHED
+
+#8 [3/5] COPY . .
+#8 CACHED
+
+#9 [5/5] RUN useradd --create-home appuser
+#9 CACHED
+
+#10 exporting to image
+#10 exporting layers done
+#10 exporting manifest sha256:eb41917e59dd54c9632721a50404cea49c462cf8beef76c3b6a86aa4717ba335 done
+#10 exporting config sha256:6c1cdfcf163ac9234ce9abc5537f13a9aa030550867c84221ada6057f9bdabb8 done
+#10 exporting attestation manifest sha256:e568b287d6916e281efa9e00f332df329d17b33119a9dbd0a127cb5763ed3341 0.1s done
+#10 exporting manifest list sha256:b0bdb1cd7b3c97f553858e871e0ab0779e920002b5bcaf7ba6b6f3b86d98b1fd
+#10 exporting manifest list sha256:b0bdb1cd7b3c97f553858e871e0ab0779e920002b5bcaf7ba6b6f3b86d98b1fd 0.1s done
+#10 naming to docker.io/musiwatch/api:nocache done
+#10 unpacking to docker.io/musiwatch/api:nocache 0.0s done
+#10 DONE 0.2s

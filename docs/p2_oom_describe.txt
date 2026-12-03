@@ -1,0 +1,79 @@
+Name:             musiwatch-api-69676c774c-47cnk
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             musiwatch-control-plane/172.20.0.2
+Start Time:       Tue, 01 Dec 2026 23:21:27 +0700
+Labels:           app=musiwatch-api
+                  pod-template-hash=69676c774c
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.7
+IPs:
+  IP:           10.244.0.7
+Controlled By:  ReplicaSet/musiwatch-api-69676c774c
+Containers:
+  api:
+    Container ID:   containerd://979051be3c96017208974c9cbab83b9a409c4d8aaf18c11a2ea5598c2bb54878
+    Image:          musiwatch/api:0.2.0
+    Image ID:       docker.io/library/import-2026-12-01@sha256:11f066601594795d96eb6519597e086371f8e588ec67e8439154590582ff840b
+    Port:           8000/TCP
+    Host Port:      0/TCP
+    State:          Running
+      Started:      Thu, 03 Dec 2026 17:56:54 +0700
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Thu, 03 Dec 2026 17:55:54 +0700
+      Finished:     Thu, 03 Dec 2026 17:55:59 +0700
+    Ready:          True
+    Restart Count:  4
+    Limits:
+      cpu:     1
+      memory:  32Mi
+    Requests:
+      cpu:      500m
+      memory:   16Mi
+    Liveness:   http-get http://:8000/health/live delay=0s timeout=1s period=10s #success=1 #failure=3
+    Readiness:  http-get http://:8000/health/ready delay=0s timeout=1s period=10s #success=1 #failure=3
+    Environment Variables from:
+      api-secret  Secret  Optional: false
+    Environment:  <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-9mkpf (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-9mkpf:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason          Age                  From               Message
+  ----     ------          ----                 ----               -------
+  Normal   Scheduled       42h                  default-scheduler  Successfully assigned default/musiwatch-api-69676c774c-47cnk to musiwatch-control-plane
+  Normal   Pulled          42h                  kubelet            spec.containers{api}: Container image "musiwatch/api:0.2.0" already present on machine and can be accessed by the pod
+  Normal   Created         42h                  kubelet            spec.containers{api}: Container created
+  Normal   Started         42h                  kubelet            spec.containers{api}: Container started
+  Warning  Unhealthy       42h (x2 over 42h)    kubelet            spec.containers{api}: Readiness probe failed: Get "http://10.244.0.15:8000/health/ready": dial tcp 10.244.0.15:8000: connect: connection refused
+  Normal   SandboxChanged  2m11s                kubelet            Pod sandbox changed, it will be killed and re-created.
+  Warning  Unhealthy       82s                  kubelet            spec.containers{api}: Liveness probe failed: Get "http://10.244.0.7:8000/health/live": EOF
+  Warning  BackOff         72s (x6 over 2m6s)   kubelet            spec.containers{api}: Back-off restarting failed container api in pod musiwatch-api-69676c774c-47cnk_default(949ffbc5-8cef-400e-81c7-2af775110db5)
+  Normal   Pulled          27s (x4 over 2m10s)  kubelet            spec.containers{api}: Container image "musiwatch/api:0.2.0" already present on machine and can be accessed by the pod
+  Normal   Started         27s (x4 over 2m10s)  kubelet            spec.containers{api}: Container started
+  Normal   Created         27s (x4 over 2m10s)  kubelet            spec.containers{api}: Container created
+  Warning  Unhealthy       22s (x10 over 2m6s)  kubelet            spec.containers{api}: Readiness probe failed: Get "http://10.244.0.7:8000/health/ready": dial tcp 10.244.0.7:8000: connect: connection refused
+  Warning  Unhealthy       22s (x2 over 112s)   kubelet            spec.containers{api}: Liveness probe failed: Get "http://10.244.0.7:8000/health/live": dial tcp 10.244.0.7:8000: connect: connection refused
+  Normal   Killing         22s                  kubelet            spec.containers{api}: Container api failed liveness probe, will be restarted
+  Warning  Unhealthy       11s                  kubelet            spec.containers{api}: Readiness probe failed: Get "http://10.244.0.7:8000/health/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
