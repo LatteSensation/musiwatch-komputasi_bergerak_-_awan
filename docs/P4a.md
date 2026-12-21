@@ -13,6 +13,8 @@ api/db/002_users.sql membuat tiga akun uji: petugas.ib, petugas.su, dan admin. P
 ## Menjalankan
 
 ```bash
+cp deploy/.env.example deploy/.env
+# edit deploy/.env and set DB_PASSWORD plus GRAFANA_PASSWORD
 bash scripts/gen_keys.sh
 bash scripts/gen_certs.sh
 docker compose -f deploy/docker-compose.yml up -d --build
