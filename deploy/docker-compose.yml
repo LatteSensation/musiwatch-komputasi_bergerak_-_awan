@@ -43,6 +43,8 @@ services:
     depends_on: [api]
   grafana:
     image: grafana/grafana:11.2.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?isi GRAFANA_PASSWORD di deploy/.env}
     ports: ["127.0.0.1:3000:3000"]
     volumes:
       - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
