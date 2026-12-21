@@ -8,7 +8,7 @@ TLS diterminasi di Caddy pada port 8443. Port API 8000 tidak dipublikasikan ke h
 
 ## Akun lab
 
-api/db/002_users.sql membuat tiga akun uji: petugas.ib, petugas.su, dan admin. Password yang ditanam di SQL hanya untuk lingkungan praktikum lokal; jangan gunakan pada deployment publik.
+api/db/002_users.sql membuat tiga akun uji: petugas.ib, petugas.su, dan admin. Password contoh di SQL hanya untuk lingkungan praktikum lokal; jangan gunakan pada deployment publik. Skrip login membaca LOGIN_USERNAME dan LOGIN_PASSWORD dari environment, bukan menyimpan kredensial di skrip.
 
 ## Menjalankan
 
@@ -31,7 +31,7 @@ DATABASE_URL=postgresql://musiwatch:DB_PASSWORD@localhost:5432/musiwatch pytest 
 
 Threat model STRIDE: Spoofing ditangani login dan JWT RS256; Tampering ditangani TLS dan validasi payload; Repudiation mendapat request ID pada log (belum audit log tahan manipulasi); Information disclosure dicegah filter wilayah; Denial of service dibatasi ukuran batch dan query, tetapi rate limiting belum ada; Elevation of privilege dicegah dengan role/region dari klaim JWT, bukan body.
 
-Pemetaan MASVS: AUTH — token singkat dan validasi klaim; NETWORK — TLS; STORAGE — token Android harus disimpan dengan Android Keystore, tidak dicetak ke Logcat, dan backup aplikasi dinonaktifkan. Kode Android belum dapat dipasang karena proyek Android tidak tersedia pada branch P3 yang menjadi dasar.
+Pemetaan MASVS: AUTH — token singkat dan validasi klaim; NETWORK — TLS; STORAGE — TokenStore.kt mengenkripsi token AES-GCM dengan Android Keystore dan AuthInterceptor.kt menyisipkan bearer token. Branch P3 tidak memiliki Gradle project atau AndroidManifest.xml, jadi komponen Kotlin dan network_security_config.xml sudah disediakan tetapi belum bisa di-wire/build. Pada manifest aplikasi yang ada, tambahkan android:allowBackup="false" dan android:networkSecurityConfig="@xml/network_security_config"; ubah BASE_URL klien ke https://10.0.2.2:8443.
 
 Login username/password langsung adalah simplifikasi lab, bukan pola produksi. Produksi sebaiknya memakai OAuth Authorization Code + PKCE S256 melalui identity provider; jangan memakai ROPC. Refresh-token rotation, revocation, rate limiting login, dan audit log tahan manipulasi belum diterapkan.
 
