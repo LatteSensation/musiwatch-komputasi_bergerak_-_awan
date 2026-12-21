@@ -45,3 +45,20 @@ def test_sync_push_unknown_station_invalid(client, make_token):
     body = {"changes":[{"id":str(uuid.uuid4()),"station_id":"S-999","ph":7.0,"measured_at":"2026-11-10T08:00:00Z"}]}
     r = client.post("/v1/sync/push", json=body, headers=headers(make_token()))
     assert r.status_code == 200 and r.json()["results"][0]["status"] == "invalid_station"
+
+def test_sync_cannot_take_over_foreign_uuid(client, make_token, monkeypatch):
+    class FakeConnection:
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def transaction(self): return self
+        def execute(self, query, params=None): return self
+        def fetchone(self): return {"version": 1, "station_id": "S-002"}
+    class FakePool:
+        def connection(self): return FakeConnection()
+    import app.sync as sync
+    monkeypatch.setattr(sync, "pool", FakePool())
+    body = {"changes":[{"id":str(uuid.uuid4()),"base_version":1,"station_id":"S-001",
+                        "ph":7.0,"measured_at":"2026-11-10T08:00:00Z"}]}
+    r = client.post("/v1/sync/push", json=body, headers=headers(make_token(region="ilir-barat")))
+    assert r.status_code == 200
+    assert r.json()["results"][0]["status"] == "forbidden"
