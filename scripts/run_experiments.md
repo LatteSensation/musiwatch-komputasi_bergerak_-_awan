@@ -1,7 +1,8 @@
 # P4b E1–E3 experiments (run from repository root in WSL2/Git Bash)
-# Set the local lab account before running; use the sample account created by api/db/002_users.sql.
+# Set the local lab account before running; enter the SQL lab password when prompted.
 export LOGIN_USERNAME="petugas.ib"
-export LOGIN_PASSWORD="set-the-local-lab-password"
+read -r -s -p "Password akun lab: " LOGIN_PASSWORD; echo
+export LOGIN_PASSWORD
 export DC="docker compose -f deploy/docker-compose.yml"
 $DC up -d --build
 $DC exec -T db psql -U musiwatch -d musiwatch < api/db/seed_300k.sql
