@@ -3,7 +3,7 @@
 export LOGIN_USERNAME="petugas.ib"
 read -r -s -p "Password akun lab: " LOGIN_PASSWORD; echo
 export LOGIN_PASSWORD
-export DC="docker compose -f deploy/docker-compose.yml"
+export DC="docker compose --env-file deploy/.env -f deploy/docker-compose.yml"
 $DC up -d --build
 $DC exec -T db psql -U musiwatch -d musiwatch < api/db/seed_300k.sql
 $DC exec -T db psql -U musiwatch -d musiwatch < api/db/explain_one_day.sql
