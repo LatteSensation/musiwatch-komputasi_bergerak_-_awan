@@ -2,6 +2,7 @@
 import hashlib, json, os, random, time
 from datetime import datetime, timezone
 import psycopg
+from psycopg_pool import PoolTimeout
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from app.auth import current_user, router as auth_router
@@ -48,7 +49,7 @@ def ready():
     try:
         with sync_pool.connection() as conn:
             conn.execute("SELECT 1")
-    except psycopg.Error as exc:
+    except (psycopg.Error, PoolTimeout) as exc:
         raise HTTPException(status_code=503, detail="database is unavailable") from exc
     return {"status": "ready", "db_configured": True}
 
