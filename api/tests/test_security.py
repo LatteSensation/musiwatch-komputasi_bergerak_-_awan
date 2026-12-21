@@ -1,0 +1,47 @@
+import time
+import uuid
+from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.hazmat.primitives import serialization
+
+def headers(token):
+    return {"Authorization": f"Bearer {token}"}
+
+def test_station_requires_token(client):
+    assert client.get("/v1/stations").status_code == 401
+
+def test_station_scoped_to_region(client, make_token):
+    r = client.get("/v1/stations", headers=headers(make_token(region="ilir-barat")))
+    assert r.status_code == 200
+    assert all(s["region"] == "ilir-barat" for s in r.json()["items"])
+
+def test_admin_sees_all_regions(client, make_token):
+    r = client.get("/v1/stations", headers=headers(make_token(role="admin", region=None)))
+    assert {s["region"] for s in r.json()["items"]} == {"ilir-barat", "seberang-ulu"}
+
+def test_forged_signature_rejected(client, make_token):
+    other = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    wrong = other.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()).decode()
+    assert client.get("/v1/stations", headers=headers(make_token(private=wrong))).status_code == 401
+
+def test_wrong_audience_rejected(client, make_token):
+    assert client.get("/v1/stations", headers=headers(make_token(aud="other-api"))).status_code == 401
+
+def test_expired_token_rejected(client, make_token):
+    assert client.get("/v1/stations", headers=headers(make_token(exp=int(time.time())-10))).status_code == 401
+
+def test_cross_region_measurement_forbidden(client, make_token):
+    r = client.get("/v1/stations/S-002/measurements", headers=headers(make_token()))
+    assert r.status_code == 403
+
+def test_unknown_station_not_found(client, make_token):
+    assert client.get("/v1/stations/S-999/measurements", headers=headers(make_token())).status_code == 404
+
+def test_sync_push_cross_region_forbidden(client, make_token):
+    body = {"changes":[{"id":str(uuid.uuid4()),"station_id":"S-002","ph":7.0,"measured_at":"2026-11-10T08:00:00Z"}]}
+    r = client.post("/v1/sync/push", json=body, headers=headers(make_token()))
+    assert r.status_code == 200 and r.json()["results"][0]["status"] == "forbidden"
+
+def test_sync_push_unknown_station_invalid(client, make_token):
+    body = {"changes":[{"id":str(uuid.uuid4()),"station_id":"S-999","ph":7.0,"measured_at":"2026-11-10T08:00:00Z"}]}
+    r = client.post("/v1/sync/push", json=body, headers=headers(make_token()))
+    assert r.status_code == 200 and r.json()["results"][0]["status"] == "invalid_station"
