@@ -17,7 +17,7 @@ cp deploy/.env.example deploy/.env
 # edit deploy/.env and set DB_PASSWORD plus GRAFANA_PASSWORD
 bash scripts/gen_keys.sh
 bash scripts/gen_certs.sh
-docker compose -f deploy/docker-compose.yml up -d --build
+docker compose --env-file deploy/.env -f deploy/docker-compose.yml up -d --build
 bash scripts/apply_users.sh
 export LOGIN_USERNAME=petugas.ib
 read -r -s -p "Password akun lab: " LOGIN_PASSWORD; echo
