@@ -62,3 +62,27 @@ def test_sync_cannot_take_over_foreign_uuid(client, make_token, monkeypatch):
     r = client.post("/v1/sync/push", json=body, headers=headers(make_token(region="ilir-barat")))
     assert r.status_code == 200
     assert r.json()["results"][0]["status"] == "forbidden"
+
+def test_login_issues_short_lived_bearer_token(client, monkeypatch):
+    import bcrypt
+    import app.auth as auth
+    password_hash = bcrypt.hashpw(b"lab-password", bcrypt.gensalt()).decode()
+    monkeypatch.setattr(auth, "find_user", lambda username: {
+        "id": "u-test", "username": username, "password_hash": password_hash,
+        "role": "petugas", "region": "ilir-barat",
+    })
+    response = client.post("/v1/auth/login", json={"username": "petugas.test", "password": "lab-password"})
+    assert response.status_code == 200
+    assert response.json()["token_type"] == "Bearer"
+    assert response.json()["expires_in"] == 900
+
+def test_login_wrong_password_is_rejected(client, monkeypatch):
+    import bcrypt
+    import app.auth as auth
+    password_hash = bcrypt.hashpw(b"correct-password", bcrypt.gensalt()).decode()
+    monkeypatch.setattr(auth, "find_user", lambda username: {
+        "id": "u-test", "username": username, "password_hash": password_hash,
+        "role": "petugas", "region": "ilir-barat",
+    })
+    response = client.post("/v1/auth/login", json={"username": "petugas.test", "password": "wrong"})
+    assert response.status_code == 401
