@@ -7,7 +7,7 @@ import psycopg
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from psycopg.rows import dict_row
-from psycopg_pool import ConnectionPool
+from psycopg_pool import ConnectionPool, PoolTimeout
 from .auth import current_user
 from .stations import STATIONS_BY_ID, station_ids_in_region
 
@@ -78,7 +78,7 @@ def push(batch: PushBatch, user: dict = Depends(current_user)) -> dict[str, Any]
                         results.append({"id": str(item.id), "status": "updated", "version": row["version"], "change_seq": row["change_seq"]})
                     else:
                         results.append({"id": str(item.id), "status": "conflict", "server_version": current["version"]})
-    except psycopg.Error as exc:
+    except (psycopg.Error, PoolTimeout) as exc:
         raise HTTPException(503, detail="Database operation failed") from exc
     return {"results": results}
 
