@@ -1,11 +1,15 @@
-# Sumber: Modul Praktikum P1 Langkah 1 + P2 Langkah 1 (endpoint health)
+# Sumber: Modul Praktikum P1 Langkah 1 + P2 Langkah 1 + P3 sync
 import hashlib, json, os, random, time
 from datetime import datetime, timezone
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.gzip import GZipMiddleware
+import psycopg
 
-app = FastAPI(title="MusiWatch API - Praktik 1")
+from app.sync import router as sync_router, pool as sync_pool
+
+app = FastAPI(title="MusiWatch API - Praktik 3")
 app.add_middleware(GZipMiddleware, minimum_size=1000)
+app.include_router(sync_router)
 
 STATIONS = [{"id": f"S-{i:03d}", "name": f"Stasiun {i}",
              "region": "ilir-barat" if i % 2 else "seberang-ulu",
@@ -32,14 +36,19 @@ def flaky():
     time.sleep(random.uniform(0.05, 0.4))
     return {"ok": True, "ts": datetime.now(timezone.utc).isoformat()}
 
-# --- Praktik 2, Langkah 1 ---
 DATABASE_URL = os.environ.get("DATABASE_URL", "")
 
 @app.get("/health/live")
 def live():
-    return {"status": "alive"}            # tidak memeriksa dependensi
+    return {"status": "alive"}
 
 @app.get("/health/ready")
 def ready():
-    # versi awal; di Praktik 3 diganti dengan pemeriksaan koneksi database
-    return {"status": "ready", "db_configured": bool(DATABASE_URL)}
+    if not DATABASE_URL or sync_pool is None:
+        raise HTTPException(status_code=503, detail="database is not configured")
+    try:
+        with sync_pool.connection() as conn:
+            conn.execute("SELECT 1")
+    except psycopg.Error as exc:
+        raise HTTPException(status_code=503, detail="database is unavailable") from exc
+    return {"status": "ready", "db_configured": True}
