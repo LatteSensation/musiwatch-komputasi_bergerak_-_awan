@@ -17,6 +17,10 @@ bash scripts/gen_keys.sh
 bash scripts/gen_certs.sh
 docker compose -f deploy/docker-compose.yml up -d --build
 bash scripts/apply_users.sh
+export LOGIN_USERNAME=petugas.ib
+read -r -s -p "Password akun lab: " LOGIN_PASSWORD; echo
+export LOGIN_PASSWORD
+TOKEN=$(bash scripts/login.sh)
 ```
 
 Uji TLS dari host dengan curl --cacert "$(mkcert -CAROOT)/rootCA.pem" https://localhost:8443/health/live. Perintah git log --all -- deploy/secrets harus kosong.
