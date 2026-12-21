@@ -3,18 +3,18 @@ export DC="docker compose -f deploy/docker-compose.yml"
 $DC up -d --build
 $DC exec -T db psql -U musiwatch -d musiwatch < api/db/seed_300k.sql
 $DC exec -T db psql -U musiwatch -d musiwatch < api/db/explain_one_day.sql
-export TOKEN=$(scripts/login.sh)
+export TOKEN=$(bash scripts/login.sh)
 BASE_URL=https://localhost:8443 k6 run -e OUT=e1.json loadtest/summary.js
 
 # E2: index added, N+1 endpoint unchanged
 $DC exec -T db psql -U musiwatch -d musiwatch < api/db/e2_create_index.sql
 $DC exec -T db psql -U musiwatch -d musiwatch < api/db/explain_one_day.sql
-export TOKEN=$(scripts/login.sh)
+export TOKEN=$(bash scripts/login.sh)
 BASE_URL=https://localhost:8443 k6 run -e OUT=e2.json loadtest/summary.js
 
 # E3: switch to single GROUP BY query
 SUMMARY_MODE=groupby $DC up -d --force-recreate api
-export TOKEN=$(scripts/login.sh)
+export TOKEN=$(bash scripts/login.sh)
 BASE_URL=https://localhost:8443 k6 run -e OUT=e3.json loadtest/summary.js
 
 # Record CPU during each run with:
