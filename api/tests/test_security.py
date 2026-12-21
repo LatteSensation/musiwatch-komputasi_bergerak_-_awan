@@ -86,3 +86,22 @@ def test_login_wrong_password_is_rejected(client, monkeypatch):
     })
     response = client.post("/v1/auth/login", json={"username": "petugas.test", "password": "wrong"})
     assert response.status_code == 401
+
+def test_sync_pull_query_is_scoped_to_users_region(client, make_token, monkeypatch):
+    class FakeConnection:
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def execute(self, query, params=None):
+            self.query, self.params = query, params
+            return self
+        def fetchall(self): return []
+    class FakePool:
+        def __init__(self): self.conn = FakeConnection()
+        def connection(self): return self.conn
+    fake = FakePool()
+    import app.sync as sync
+    monkeypatch.setattr(sync, "pool", fake)
+    r = client.get("/v1/sync/pull?since=0&limit=100", headers=headers(make_token(region="ilir-barat")))
+    assert r.status_code == 200
+    assert "station_id = ANY(%s)" in fake.conn.query
+    assert set(fake.conn.params[1]) == {f"S-{i:03d}" for i in range(1, 501, 2)}
