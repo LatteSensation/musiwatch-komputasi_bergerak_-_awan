@@ -3,7 +3,7 @@
 set -euo pipefail
 BASE_URL="${BASE_URL:-https://localhost:8443}"
 CA="${CA:-$(mkcert -CAROOT)/rootCA.pem}"
-TOKEN="${TOKEN:-$(scripts/login.sh)}"
+TOKEN="${TOKEN:-$(bash scripts/login.sh)}"
 ID="$(python -c 'import uuid; print(uuid.uuid4())')"
 STAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 post() { curl -fsS --cacert "$CA" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d "$1" "$BASE_URL/v1/sync/push"; }
