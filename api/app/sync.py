@@ -54,7 +54,7 @@ def push(batch: PushBatch, user: dict = Depends(current_user)) -> dict[str, Any]
                     if user.get("role") != "admin" and station["region"] != user.get("region"):
                         results.append({"id": str(item.id), "status": "forbidden"})
                         continue
-                    current = conn.execute("SELECT version FROM measurements WHERE id = %s FOR UPDATE", (item.id,)).fetchone()
+                    current = conn.execute("SELECT version, station_id FROM measurements WHERE id = %s FOR UPDATE", (item.id,)).fetchone()
                     if current is None:
                         row = conn.execute(
                             """INSERT INTO measurements
@@ -65,6 +65,16 @@ def push(batch: PushBatch, user: dict = Depends(current_user)) -> dict[str, Any]
                              item.temp_c, item.note, item.measured_at, item.deleted),
                         ).fetchone()
                         results.append({"id": str(item.id), "status": "created", "version": row["version"], "change_seq": row["change_seq"]})
+                    elif user.get("role") != "admin" and (
+                        STATIONS_BY_ID.get(current["station_id"]) is None
+                        or STATIONS_BY_ID[current["station_id"]]["region"] != user.get("region")
+                        or current["station_id"] != item.station_id
+                    ):
+                        # Check the stored object too; a foreign UUID must not be taken over
+                        # by submitting an in-region station_id in the request body.
+                        results.append({"id": str(item.id), "status": "forbidden"})
+                    elif current["station_id"] != item.station_id:
+                        results.append({"id": str(item.id), "status": "forbidden"})
                     elif item.base_version is None:
                         results.append({"id": str(item.id), "status": "duplicate", "version": current["version"]})
                     elif item.base_version == current["version"]:
