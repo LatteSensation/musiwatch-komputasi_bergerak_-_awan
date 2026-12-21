@@ -1,19 +1,20 @@
-# Sumber: Modul Praktikum P2, Langkah 3.
-# TAMBAHAN: `build` agar image dibangun otomatis bila belum ada.
+# Praktik 2 + mount schema awal Praktik 3.
 services:
   db:
-    image: postgres:16-alpine   # bila pindah ke postgres:18: mount volume ke /var/lib/postgresql
+    image: postgres:16-alpine
     environment:
       POSTGRES_DB: musiwatch
       POSTGRES_USER: musiwatch
       POSTGRES_PASSWORD: ${DB_PASSWORD:?isi DB_PASSWORD di file .env}
-    volumes: [dbdata:/var/lib/postgresql/data]
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ../api/db/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U musiwatch -d musiwatch"]
       interval: 5s
       retries: 10
   api:
-    image: musiwatch/api:0.2.0
+    image: musiwatch/api:0.3.0
     build: { context: ../api }
     environment:
       DATABASE_URL: postgresql://musiwatch:${DB_PASSWORD}@db:5432/musiwatch
