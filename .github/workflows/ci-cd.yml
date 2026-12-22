@@ -76,7 +76,7 @@ jobs:
           fi
 
   build:
-    name: Build, scan, publish
+    name: Build once, scan, promote
     needs: test
     if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
@@ -91,38 +91,38 @@ jobs:
         with:
           persist-credentials: false
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - name: Build candidate image locally (not published)
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: api
-          load: true
-          push: false
-          tags: musiwatch-api:scan
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-      - name: Grype vulnerability gate
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
-        with:
-          image: musiwatch-api:scan
-          severity-cutoff: critical
-          only-fixed: true
-          fail-build: true
-          output-format: table
       - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Publish commit-SHA image with SBOM and provenance
+      - name: Build candidate once with SBOM and provenance
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: api
           push: true
-          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          tags: ${{ env.IMAGE }}:candidate-${{ github.sha }}
           sbom: true
           provenance: mode=max
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: Grype vulnerability gate on the built candidate
+        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
+        with:
+          image: ${{ env.IMAGE }}:candidate-${{ github.sha }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+          severity-cutoff: critical
+          only-fixed: true
+          fail-build: true
+          output-format: table
+      - name: Promote the exact scanned digest to the commit-SHA tag
+        run: |
+          docker buildx imagetools create \
+            --tag "$IMAGE:${GITHUB_SHA}" \
+            "$IMAGE:candidate-${GITHUB_SHA}"
+          docker buildx imagetools inspect "$IMAGE:${GITHUB_SHA}"
 
   staging:
     name: Deploy temporary kind staging and smoke test
