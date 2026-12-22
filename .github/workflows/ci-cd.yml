@@ -1,0 +1,191 @@
+name: ci-cd
+
+on:
+  push:
+    branches: [main, p5]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      failure_demo:
+        description: "Mode bukti kegagalan yang disengaja (hanya untuk worksheet)"
+        required: true
+        type: choice
+        default: none
+        options: [none, test, smoke]
+
+permissions: {}
+
+concurrency:
+  group: ci-cd-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint dan test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: musiwatch
+          POSTGRES_USER: musiwatch
+          POSTGRES_PASSWORD: ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U musiwatch -d musiwatch"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://musiwatch:ci-only@localhost:5432/musiwatch
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: api/requirements-dev.txt
+      - name: Install dependencies
+        run: python -m pip install -r api/requirements.txt -r api/requirements-dev.txt
+      - name: Generate temporary JWT keys
+        run: |
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out /tmp/jwt_private.pem
+          openssl rsa -in /tmp/jwt_private.pem -pubout -out /tmp/jwt_public.pem
+          echo "JWT_PRIVATE_KEY_FILE=/tmp/jwt_private.pem" >> "$GITHUB_ENV"
+          echo "JWT_PUBLIC_KEY_FILE=/tmp/jwt_public.pem" >> "$GITHUB_ENV"
+      - name: Initialize PostgreSQL schema
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f api/db/001_init.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f api/db/002_users.sql
+      - name: Ruff and pytest
+        env:
+          FAILURE_DEMO: ${{ github.event.inputs.failure_demo || 'none' }}
+        run: |
+          ruff check api
+          pytest -q api/tests
+          if [[ "$FAILURE_DEMO" == "test" ]]; then
+            echo "Intentional failure demo: test gate"
+            exit 1
+          fi
+
+  build:
+    name: Build, scan, publish
+    needs: test
+    if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Set lowercase image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/musiwatch-api" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build candidate image locally (not published)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: api
+          load: true
+          push: false
+          tags: musiwatch-api:scan
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Grype vulnerability gate
+        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
+        with:
+          image: musiwatch-api:scan
+          severity-cutoff: critical
+          only-fixed: true
+          fail-build: true
+          output-format: table
+      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish commit-SHA image with SBOM and provenance
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: api
+          push: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          sbom: true
+          provenance: mode=max
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  staging:
+    name: Deploy temporary kind staging and smoke test
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Set lowercase image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/musiwatch-api" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: helm/kind-action@1544676c07bb3570fcb70166beaa07c4528fd4aa # v1.15.1
+        with:
+          cluster_name: staging
+      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Pull and load the published commit-SHA image
+        run: |
+          docker pull "$IMAGE:${{ github.sha }}"
+          kind load docker-image "$IMAGE:${{ github.sha }}" --name staging
+      - name: Deploy PostgreSQL and API
+        run: |
+          kubectl apply -f deploy/k8s/staging/
+          ./deploy/scripts/create-staging-secrets.sh
+          kubectl apply -f deploy/k8s/api.yaml
+          kubectl set resources deployment/musiwatch-api --requests=cpu=100m,memory=128Mi --limits=cpu=500m,memory=512Mi
+          kubectl scale deployment/musiwatch-api --replicas=2
+          kubectl set image deployment/musiwatch-api api="$IMAGE:${{ github.sha }}"
+          kubectl rollout status deployment/db --timeout=180s
+          kubectl rollout status deployment/musiwatch-api --timeout=180s
+      - name: Smoke tests
+        env:
+          FAILURE_DEMO: ${{ github.event.inputs.failure_demo || 'none' }}
+        run: |
+          kubectl port-forward svc/musiwatch-api 8080:80 >/tmp/musiwatch-port-forward.log 2>&1 &
+          PF_PID=$!
+          trap 'kill "$PF_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8080/health/ready >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:8080/health/ready
+          ACTUAL_STATUS="$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/v1/stations)"
+          EXPECTED_STATUS=401
+          if [[ "$FAILURE_DEMO" == "smoke" ]]; then
+            echo "Intentional failure demo: expecting 200 to demonstrate smoke-test gate"
+            EXPECTED_STATUS=200
+          fi
+          echo "Unauthenticated /v1/stations: expected=$EXPECTED_STATUS actual=$ACTUAL_STATUS"
+          test "$ACTUAL_STATUS" = "$EXPECTED_STATUS"
+      - name: Collect staging diagnostics on failure
+        if: failure()
+        run: |
+          kubectl get pods -A || true
+          kubectl describe pods -l app=musiwatch-api || true
+          kubectl logs -l app=musiwatch-api --all-containers=true --tail=50 || true
+          kubectl logs deployment/db --tail=50 || true
