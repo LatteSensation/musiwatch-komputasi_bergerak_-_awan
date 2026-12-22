@@ -106,13 +106,12 @@ jobs:
           provenance: mode=max
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: Pull the candidate for local scanning
+        run: docker pull "$IMAGE:candidate-${GITHUB_SHA}"
       - name: Grype vulnerability gate on the built candidate
         uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
         with:
           image: ${{ env.IMAGE }}:candidate-${{ github.sha }}
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
           severity-cutoff: critical
           only-fixed: true
           fail-build: true
